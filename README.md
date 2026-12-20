@@ -1,5 +1,7 @@
 # Electerm S
 
+**简体中文** · [English](README.en.md)
+
 **[下载 Electerm S 6.7.0 · macOS Apple Silicon（ZIP）](https://github.com/devzer0o0/electerm-s/releases/download/v6.7.0/Electerm-S-6.7.0-macOS-arm64.zip)** · [版本说明](https://github.com/devzer0o0/electerm-s/releases/tag/v6.7.0) · [SHA-256 校验文件](https://github.com/devzer0o0/electerm-s/releases/download/v6.7.0/Electerm-S-6.7.0-macOS-arm64.zip.sha256)
 
 适用于 macOS 15 及以上的 Apple Silicon Mac。解压 ZIP，将 `Electerm S.app` 拖入“应用程序”文件夹后打开。升级前请退出旧版并备份工作区。

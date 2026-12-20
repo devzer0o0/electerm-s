@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="880" viewBox="0 0 1200 880" role="img" aria-labelledby="title description">
+<title id="title">Electerm S 6.7.0 vs. Electerm 6.6.6 on an Apple M4 Pro</title>
+<desc id="description">Electerm S reduced time to the first terminal response by 75.2%, response time after 512 KiB of output by 79.4%, process tree RSS by 83.1%, and app size by 82.3%.</desc>
+<rect width="1200" height="880" fill="#101b2b"/><g font-family="Helvetica Neue, Helvetica, Arial, sans-serif">
+<rect x="48" y="42" width="65.00" height="59" rx="13" fill="#57e4bd"/>
+<path d="M65 59l12 12-12 12M81 83h15" stroke="#101b2b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<text x="136" y="88" font-size="52" font-weight="700" text-anchor="start" fill="#f2f6fc">Electerm S</text>
+<text x="1150" y="85" font-size="34" font-weight="500" text-anchor="end" fill="#f2f6fc">Local terminal benchmarks</text>
+<text x="50" y="142" font-size="25" font-weight="500" text-anchor="start" fill="#b4c2d6">Apple M4 Pro    /    24 GiB    /    macOS 27.4    /    ARM64</text>
+<rect x="50" y="180" width="23.00" height="23" rx="4" fill="#91a7c6"/>
+<text x="86" y="201" font-size="26" font-weight="600" text-anchor="start" fill="#f2f6fc">Electerm 6.6.6  ·  Electron</text>
+<rect x="520" y="180" width="23.00" height="23" rx="4" fill="#57e4bd"/>
+<text x="556" y="201" font-size="26" font-weight="600" text-anchor="start" fill="#f2f6fc">Electerm S 6.7.0  ·  Rust</text>
+<text x="1150" y="201" font-size="23" font-weight="500" text-anchor="end" fill="#b4c2d6">Reduction</text>
+<rect x="48" y="229" width="1104.00" height="1.4" rx="0" fill="#34465b"/>
+<text x="48" y="290" font-size="30" font-weight="650" text-anchor="start" fill="#f2f6fc">Terminal ready</text>
+<text x="48" y="325" font-size="21" font-weight="500" text-anchor="start" fill="#b4c2d6">First cursor reply</text>
+<rect x="310" y="259" width="448.00" height="26" rx="5" fill="#91a7c6"/>
+<text x="772.0" y="282" font-size="26" font-weight="550" text-anchor="start" fill="#f2f6fc">906.9 ms</text>
+<rect x="310" y="305" width="110.96" height="26" rx="5" fill="#57e4bd"/>
+<text x="434.96" y="328" font-size="26" font-weight="550" text-anchor="start" fill="#57e4bd">224.6 ms</text>
+<text x="1150" y="312" font-size="42" font-weight="650" text-anchor="end" fill="#57e4bd">−75.2%</text>
+<rect x="48" y="363" width="1104.00" height="1.4" rx="0" fill="#34465b"/>
+<text x="48" y="424" font-size="30" font-weight="650" text-anchor="start" fill="#f2f6fc">512 KiB output</text>
+<text x="48" y="459" font-size="21" font-weight="500" text-anchor="start" fill="#b4c2d6">Write to cursor reply</text>
+<rect x="310" y="393" width="448.00" height="26" rx="5" fill="#91a7c6"/>
+<text x="772.0" y="416" font-size="26" font-weight="550" text-anchor="start" fill="#f2f6fc">32.97 ms</text>
+<rect x="310" y="439" width="92.51" height="26" rx="5" fill="#57e4bd"/>
+<text x="416.51" y="462" font-size="26" font-weight="550" text-anchor="start" fill="#57e4bd">6.81 ms</text>
+<text x="1150" y="446" font-size="42" font-weight="650" text-anchor="end" fill="#57e4bd">−79.4%</text>
+<rect x="48" y="497" width="1104.00" height="1.4" rx="0" fill="#34465b"/>
+<text x="48" y="558" font-size="30" font-weight="650" text-anchor="start" fill="#f2f6fc">Memory</text>
+<text x="48" y="593" font-size="21" font-weight="500" text-anchor="start" fill="#b4c2d6">Process tree RSS</text>
+<rect x="310" y="527" width="448.00" height="26" rx="5" fill="#91a7c6"/>
+<text x="772.0" y="550" font-size="26" font-weight="550" text-anchor="start" fill="#f2f6fc">694.2 MiB</text>
+<rect x="310" y="573" width="75.52" height="26" rx="5" fill="#57e4bd"/>
+<text x="399.52" y="596" font-size="26" font-weight="550" text-anchor="start" fill="#57e4bd">117.0 MiB</text>
+<text x="1150" y="580" font-size="42" font-weight="650" text-anchor="end" fill="#57e4bd">−83.1%</text>
+<rect x="48" y="631" width="1104.00" height="1.4" rx="0" fill="#34465b"/>
+<text x="48" y="692" font-size="30" font-weight="650" text-anchor="start" fill="#f2f6fc">App size</text>
+<text x="48" y="727" font-size="21" font-weight="500" text-anchor="start" fill="#b4c2d6">Space on disk</text>
+<rect x="310" y="661" width="448.00" height="26" rx="5" fill="#91a7c6"/>
+<text x="772.0" y="684" font-size="26" font-weight="550" text-anchor="start" fill="#f2f6fc">272.1 MiB</text>
+<rect x="310" y="707" width="79.51" height="26" rx="5" fill="#57e4bd"/>
+<text x="403.51" y="730" font-size="26" font-weight="550" text-anchor="start" fill="#57e4bd">48.3 MiB</text>
+<text x="1150" y="714" font-size="42" font-weight="650" text-anchor="end" fill="#57e4bd">−82.3%</text>
+<rect x="48" y="765" width="1104.00" height="1.4" rx="0" fill="#34465b"/>
+<text x="48" y="809" font-size="24" font-weight="500" text-anchor="start" fill="#b4c2d6">Six warm runs per app. Median times and RSS. Disk size measured separately.</text>
+<text x="48" y="847" font-size="23" font-weight="500" text-anchor="start" fill="#b4c2d6">Each row starts at zero and uses its own scale. Lower is better.</text>
+</g></svg>
