@@ -1,5 +1,11 @@
 # Electerm S
 
+**[下载 Electerm S 6.7.0 · macOS Apple Silicon（ZIP）](https://github.com/devzer0o0/electerm-s/releases/download/v6.7.0/Electerm-S-6.7.0-macOS-arm64.zip)** · [版本说明](https://github.com/devzer0o0/electerm-s/releases/tag/v6.7.0) · [SHA-256 校验文件](https://github.com/devzer0o0/electerm-s/releases/download/v6.7.0/Electerm-S-6.7.0-macOS-arm64.zip.sha256)
+
+适用于 macOS 15 及以上的 Apple Silicon Mac。解压 ZIP，将 `Electerm S.app` 拖入“应用程序”文件夹后打开。升级前请退出旧版并备份工作区。
+
+> 公开包使用临时签名（ad hoc），未经 Apple 公证。若首次打开时 macOS 提示无法验证开发者，请先核对下载来源和校验值，再参考 [Apple 的说明](https://support.apple.com/zh-cn/102445)。签名变化可能需要重新授权钥匙串。
+
 **Electerm 的 Rust 重构极速版，专为 Apple Silicon Mac 优化。**
 
 Electerm S 是基于 [Electerm](https://github.com/electerm/electerm) 的独立精简版，仅支持 **macOS 15 及以上**。它保留了本地终端、SSH、SFTP 和 FTP，移除了 RDP、VNC、SPICE、Telnet、串口和内置浏览器等功能。想在 Mac 上快速打开终端、登录服务器和传文件，可以从这个版本开始。
