@@ -1,0 +1,77 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+[ "$(uname -s)" = Darwin ] || { echo 'Requires macOS' >&2; exit 1; }
+export CARGO_TARGET_DIR="$PWD/target"
+./scripts/cargo build --release --locked
+version=$(awk -F '"' '/^version =/ {print $2; exit}' Cargo.toml)
+mkdir -p dist
+out="$PWD/dist/Electerm S.app"
+stage=$(mktemp -d "$PWD/dist/.electerm-s.XXXXXX")
+trap 'rm -rf "$stage"' EXIT
+app="$stage/Electerm S.app"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp target/release/electerm-s "$app/Contents/MacOS/"
+cp assets/icons.icns "$app/Contents/Resources/"
+cp assets/ANT-LICENSE src/preferences/LICENSE.* "$app/Contents/Resources/"
+cp LICENSE "$app/Contents/Resources/"
+cat > "$app/Contents/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+<key>CFBundleExecutable</key><string>electerm-s</string>
+<key>CFBundleIdentifier</key><string>org.electerm.s.native</string>
+<key>CFBundleName</key><string>Electerm S</string>
+<key>CFBundleIconFile</key><string>icons.icns</string>
+<key>CFBundlePackageType</key><string>APPL</string>
+<key>CFBundleShortVersionString</key><string>$version</string>
+<key>CFBundleVersion</key><string>$version</string>
+<key>LSMinimumSystemVersion</key><string>15.0</string>
+<key>NSHighResolutionCapable</key><true/>
+</dict></plist>
+PLIST
+plutil -lint "$app/Contents/Info.plist"
+# Keep the signed app's Keychain identity across rebuilds. Refuse to silently
+# replace an established signing identity with a new ad-hoc code hash.
+identity=${ELECTERM_S_SIGN_IDENTITY:-}
+if [ -z "$identity" ] && [ -d "$out" ]; then
+    if codesign -d --extract-certificates="$stage/cert" "$out" 2>/dev/null && [ -s "$stage/cert0" ]; then
+        identity=$(shasum -a 1 "$stage/cert0" | awk '{print $1}')
+    elif ! codesign -dv "$out" 2>&1 | grep -q 'Signature=adhoc'; then
+        echo "Could not identify the existing app signature" >&2
+        exit 1
+    fi
+fi
+if [ -d temp/transfer-tools ] || [ "${ELECTERM_S_TRANSFERS:-0}" = 1 ]; then
+    tools="$PWD/temp/transfer-tools"
+    if [ ! -x "$tools/lrzsz-0.13.1/src/lrz" ] || [ ! -x "$tools/trzsz-go/1.2.1/bin/trzsz" ]; then
+        ./scripts/transfer-tools
+    fi
+    helpers="$app/Contents/Helpers"
+    licenses="$app/Contents/Resources/TransferTools"
+    mkdir -p "$helpers" "$licenses"
+    cp "$tools/trzsz-go/1.2.1/bin/trzsz" "$helpers/"
+    cp "$tools/lrzsz-0.13.1/src/lrz" "$helpers/rz"
+    cp "$tools/lrzsz-0.13.1/src/lsz" "$helpers/sz"
+    cp "$tools/trzsz-go/1.2.1/LICENSE" "$licenses/LICENSE.trzsz"
+    cp "$tools/lrzsz-0.13.1/COPYING" "$tools/lrzsz-0.13.1.tar.gz" scripts/transfer-tools "$licenses/"
+    for helper in "$helpers"/*; do
+        codesign --force --options runtime --sign "${identity:--}" --timestamp=none "$helper"
+    done
+fi
+if [ -n "$identity" ] && [ "$identity" != "-" ]; then
+    codesign --force --options runtime --sign "$identity" --timestamp=none "$app"
+else
+    echo "Ad-hoc build. Set ELECTERM_S_SIGN_IDENTITY for stable Keychain access." >&2
+    codesign --force --sign - --timestamp=none "$app"
+fi
+codesign --verify --strict "$app"
+if [ -e "$out" ]; then
+    [ ! -L "$out" ] && [ "$(plutil -extract CFBundleIdentifier raw "$out/Contents/Info.plist")" = org.electerm.s.native ] || exit 1
+    mv "$out" "$stage/old.app"
+fi
+if ! mv "$app" "$out"; then
+    [ ! -d "$stage/old.app" ] || mv "$stage/old.app" "$out"
+    exit 1
+fi
+echo "$out"

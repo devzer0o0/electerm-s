@@ -1,0 +1,42 @@
+name: "\U0001F41B Bug report(提交bug)"
+description: Create a report to help us improve
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting an issue.
+
+        Include the Electerm S revision and macOS version. Remove credentials and private hostnames from examples.
+        请注明 Electerm S 提交号和 macOS 版本，删除示例中的凭据和私有主机名。
+  - type: input
+    attributes:
+      label: Electerm S version and Git revision (版本与提交号)
+      description: Run `git rev-parse --short HEAD` in your checkout.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: macOS version and architecture (系统版本与架构)
+      description: Run `sw_vers -productVersion` and `uname -m`.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What steps will reproduce the bug?(重现问题的详细步骤)
+      description: List the actions and specify whether you used scripts/package-mac or a debug build.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What should have happened?(期望的结果)
+      description: If possible please provide screenshots.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Would this happen in other terminal app(是否能够在其他同类软件重现这个问题)
+      description: really important.
+  - type: textarea
+    attributes:
+      label: Additional information(其他任何相关信息)
+      description: Tell us anything else you think we should know.

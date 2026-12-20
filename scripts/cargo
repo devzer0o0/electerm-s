@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+# Prefer the system toolchain. A checkout can also carry an ignored local cache.
+if ! command -v cargo >/dev/null 2>&1 && [ -x temp/rust/cargo/bin/cargo ]; then
+    export CARGO_HOME="$PWD/temp/rust/cargo"
+    export RUSTUP_HOME="$PWD/temp/rust/rustup"
+    export PATH="$CARGO_HOME/bin:$PATH"
+fi
+exec cargo "$@"

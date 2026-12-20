@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+./scripts/cargo fmt --check
+./scripts/cargo clippy --locked --all-targets --features snapshots -- -D warnings
+# The two loopback tests need a real executable for OpenSSH's askpass callback.
+./scripts/cargo build --locked --features snapshots
+./scripts/cargo test --locked --features snapshots -- --include-ignored

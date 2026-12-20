@@ -1,0 +1,40 @@
+[package]
+name = "electerm-s"
+version = "6.7.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+rune = { git = "https://github.com/anomalyco/rune", rev = "3e3d6b32e1c2fa48f766f497515ac61e8abeb7fa", default-features = false, features = [
+  "desktop-shell", "cpu-boot", "metal-backend", "partial-damage", "text-full", "embedded-sans",
+  "text-edit", "text-selection", "native-file-dialog", "svg", "json", "png", "virtual-list",
+] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+alacritty_terminal = { version = "0.26.0", default-features = false }
+libc = "0.2"
+encoding_rs = "0.8"
+polling = "3"
+regex-syntax = "0.8"
+base64 = "0.22"
+security-framework = "3"
+
+[features]
+snapshots = ["rune/devtools"]
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+strip = "debuginfo"
+
+[build-dependencies]
+cc = "1"
+
+[dev-dependencies]
+# Ephemeral loopback SSH/SFTP peer for the native OpenSSH integration tests.
+rand = "0.10"
+russh = { version = "0.66.2", default-features = false, features = ["aws-lc-rs", "kex-mlkem"] }
+russh-sftp = "4"
+tokio = { version = "1", features = ["net", "rt-multi-thread", "time"] }

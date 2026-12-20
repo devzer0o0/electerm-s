@@ -1,0 +1,23 @@
+#!/bin/sh
+# Build optional, stand-alone transfer programs. Nothing is installed globally.
+set -eu
+cd "$(dirname "$0")/.."
+root="$PWD/temp/transfer-tools"
+mkdir -p "$root"
+cd "$root"
+if [ ! -s lrzsz-0.13.1.tar.gz ]; then
+    curl --proto '=https' -fsSL --max-time 120 https://www.ohse.de/uwe/releases/lrzsz-0.13.1.tar.gz -o lrzsz-0.13.1.tar.gz
+fi
+echo '112f91059fbd118e016d800c1a5c5a1702e965d8b9bfbda6015e44e20bfb93c9  lrzsz-0.13.1.tar.gz' | shasum -a 256 -c -
+if [ ! -x trzsz-go/1.2.1/bin/trzsz ]; then
+    HOMEBREW_NO_AUTO_UPDATE=1 brew fetch --force-bottle trzsz-go
+    archive=$(brew --cache --force-bottle trzsz-go)
+    echo "7bb5010834ec3810ba68eb035c1d2a69b8f6c6b11dc986ed1fe891dead55bdea  $archive" | shasum -a 256 -c -
+    tar -xzf "$archive"
+fi
+echo 'e19662434e1ec2f4eb1275fd25be991a29a8d20afd4b93c8e708cf79e8a89f92  trzsz-go/1.2.1/bin/trzsz' | shasum -a 256 -c -
+tar -xzf lrzsz-0.13.1.tar.gz
+cd lrzsz-0.13.1
+export MACOSX_DEPLOYMENT_TARGET=15.0
+CFLAGS="-O2 -Wno-implicit-int" ./configure --disable-nls
+make -j 4

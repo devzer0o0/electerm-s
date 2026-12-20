@@ -1,0 +1,46 @@
+# Rust builds, signed bundles and the optional checkout-local toolchain
+/target/
+/dist/
+/temp/
+
+# Local workspace and editor files
+.DS_Store
+.env
+.env.*
+*.log
+*.pid
+*.asc
+*.p12
+*.key
+*.pem
+.vscode/
+.idea/
+/AGENTS.md
+/.claude/
+.cursor/
+.catpaw
+.workbuddy-ai
+/.workbuddy/
+.codeartsdoer
+.kilo
+
+# Local connection data, terminal logs, credentials and rollback archives
+workspace.json
+workspace.lock
+electerm-s.json
+storage-key.enc
+*.sqlite
+*.sqlite3
+*.db
+*.db-wal
+*.db-shm
+*.raw
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.bundle
+*.app/
+*.dmg
+*.zip
+.cargo/credentials
+.cargo/credentials.toml

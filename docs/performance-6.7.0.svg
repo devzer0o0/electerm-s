@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="724" viewBox="0 0 1200 724" role="img" aria-labelledby="heading description">
+  <title id="heading">Electerm S 6.7.0 与 Electerm 6.6.6 的本地终端性能对比</title>
+  <desc id="description">M4 Pro 上预热后进行六轮测试。终端就绪耗时降低 75.2%，批量输出耗时降低 79.4%，进程树 RSS 降低 83.1%，应用体积缩小 82.3%。</desc>
+  <rect width="1200" height="724" rx="24" fill="#101b2b"/>
+  <g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+    <rect x="45" y="36" width="56.00" height="52" rx="11" fill="#53e6bf"/>
+    <path d="M60 51l11 11-11 11M75 73h12" stroke="#101b2b" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <text x="120" y="74" font-size="37" font-weight="700" text-anchor="start" fill="#edf4fe">本地终端性能对比</text>
+    <text x="47" y="127" font-size="22" font-weight="500" text-anchor="start" fill="#b2c2d5">Apple M4 Pro   /   24 GiB   /   macOS 27.4</text>
+    <rect x="635" y="54" width="21.00" height="21" rx="5" fill="#92a7c3"/>
+    <text x="668" y="74" font-size="25" font-weight="600" text-anchor="start" fill="#edf4fe">Electerm 6.6.6</text>
+    <rect x="892" y="54" width="21.00" height="21" rx="5" fill="#53e6bf"/>
+    <text x="925" y="74" font-size="25" font-weight="600" text-anchor="start" fill="#edf4fe">Electerm S 6.7.0</text>
+    <text x="668" y="124" font-size="20" font-weight="450" text-anchor="start" fill="#b2c2d5">Electron</text>
+    <text x="925" y="124" font-size="20" font-weight="450" text-anchor="start" fill="#b2c2d5">Rust + Rune</text>
+    <rect x="46" y="159" width="1108.00" height="1.3" rx="0" fill="#30445c"/>
+    <text x="47" y="214" font-size="28" font-weight="650" text-anchor="start" fill="#edf4fe">终端就绪</text>
+    <text x="47" y="247" font-size="20" font-weight="450" text-anchor="start" fill="#b2c2d5">启动至首次应答</text>
+    <rect x="299" y="190" width="482.00" height="22" rx="5" fill="#92a7c3"/>
+    <text x="797.0" y="210" font-size="23" font-weight="550" text-anchor="start" fill="#edf4fe">906.9 ms</text>
+    <rect x="299" y="231" width="119.38" height="22" rx="5" fill="#53e6bf"/>
+    <text x="434.38" y="251" font-size="23" font-weight="550" text-anchor="start" fill="#53e6bf">224.6 ms</text>
+    <text x="1152" y="235" font-size="38" font-weight="650" text-anchor="end" fill="#53e6bf">−75.2%</text>
+    <rect x="46" y="283" width="1108.00" height="1.3" rx="0" fill="#30445c"/>
+    <text x="47" y="338" font-size="28" font-weight="650" text-anchor="start" fill="#edf4fe">批量输出</text>
+    <text x="47" y="371" font-size="20" font-weight="450" text-anchor="start" fill="#b2c2d5">处理 512 KiB 后应答</text>
+    <rect x="299" y="314" width="482.00" height="22" rx="5" fill="#92a7c3"/>
+    <text x="797.0" y="334" font-size="23" font-weight="550" text-anchor="start" fill="#edf4fe">32.97 ms</text>
+    <rect x="299" y="355" width="99.53" height="22" rx="5" fill="#53e6bf"/>
+    <text x="414.53" y="375" font-size="23" font-weight="550" text-anchor="start" fill="#53e6bf">6.81 ms</text>
+    <text x="1152" y="359" font-size="38" font-weight="650" text-anchor="end" fill="#53e6bf">−79.4%</text>
+    <rect x="46" y="407" width="1108.00" height="1.3" rx="0" fill="#30445c"/>
+    <text x="47" y="462" font-size="28" font-weight="650" text-anchor="start" fill="#edf4fe">进程树内存</text>
+    <text x="47" y="495" font-size="20" font-weight="450" text-anchor="start" fill="#b2c2d5">就绪 2 秒后的 RSS</text>
+    <rect x="299" y="438" width="482.00" height="22" rx="5" fill="#92a7c3"/>
+    <text x="797.0" y="458" font-size="23" font-weight="550" text-anchor="start" fill="#edf4fe">694.2 MiB</text>
+    <rect x="299" y="479" width="81.25" height="22" rx="5" fill="#53e6bf"/>
+    <text x="396.25" y="499" font-size="23" font-weight="550" text-anchor="start" fill="#53e6bf">117.0 MiB</text>
+    <text x="1152" y="483" font-size="38" font-weight="650" text-anchor="end" fill="#53e6bf">−83.1%</text>
+    <rect x="46" y="531" width="1108.00" height="1.3" rx="0" fill="#30445c"/>
+    <text x="47" y="586" font-size="28" font-weight="650" text-anchor="start" fill="#edf4fe">应用体积</text>
+    <text x="47" y="619" font-size="20" font-weight="450" text-anchor="start" fill="#b2c2d5">磁盘占用</text>
+    <rect x="299" y="562" width="482.00" height="22" rx="5" fill="#92a7c3"/>
+    <text x="797.0" y="582" font-size="23" font-weight="550" text-anchor="start" fill="#edf4fe">272.1 MiB</text>
+    <rect x="299" y="603" width="85.55" height="22" rx="5" fill="#53e6bf"/>
+    <text x="400.55" y="623" font-size="23" font-weight="550" text-anchor="start" fill="#53e6bf">48.3 MiB</text>
+    <text x="1152" y="607" font-size="38" font-weight="650" text-anchor="end" fill="#53e6bf">−82.3%</text>
+    <rect x="46" y="655" width="1108.00" height="1.3" rx="0" fill="#30445c"/>
+    <text x="47" y="698" font-size="21" font-weight="450" text-anchor="start" fill="#b2c2d5">耗时与内存取 6 轮中位数，体积单独测量。</text>
+    <text x="1152" y="698" font-size="21" font-weight="450" text-anchor="end" fill="#b2c2d5">每项从零起算，条形越短越好。</text>
+  </g>
+</svg>

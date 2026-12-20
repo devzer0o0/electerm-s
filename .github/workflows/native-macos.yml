@@ -1,0 +1,21 @@
+name: Native macOS
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt
+      - run: rustup default stable
+      - run: scripts/package-mac
+      - run: ELECTERM_S_TEST_APP="$PWD/dist/Electerm S.app/Contents/MacOS/electerm-s" scripts/check
