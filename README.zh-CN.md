@@ -97,6 +97,6 @@ target/debug/electerm-s --scene home --size 1480x850 --scale 1 --snap /tmp/elect
 
 ## 来源与许可
 
-源自 ZHAO Xudong 的 [Electerm](https://github.com/electerm/electerm)，沿用 [MIT 许可证](LICENSE)。应用图标和字标来自 Electerm 资源包，界面图标来自 Ant Design。主题及翻译数据来自 Electerm 的主题和语言包。相关许可证随源码和应用包保留。
+以 [MIT + NO CLAUDE 许可证（MITNC-1.0）](LICENSE) 发布。源自 ZHAO Xudong 的 [Electerm](https://github.com/electerm/electerm)：应用图标和字标来自 Electerm 资源包，继续沿用 Electerm 的 [MIT 许可证](LICENSE.electerm)，界面图标来自 Ant Design。主题及翻译数据来自 Electerm 的主题和语言包。相关许可证随源码和应用包保留。
 
 可选的独立传输进程 [trzsz-go](https://github.com/trzsz/trzsz-go) 与 [lrzsz](https://www.ohse.de/uwe/software/lrzsz.html) 分别按 MIT 和 GPL 许可提供。包含传输工具的应用包在 `Contents/Resources/TransferTools` 中保留许可、lrzsz 对应源码归档和构建脚本。

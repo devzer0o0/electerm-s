@@ -109,6 +109,6 @@ target/debug/electerm-s --scene home --size 1480x850 --scale 1 --snap /tmp/elect
 
 ## Credits and licenses
 
-Electerm S is based on [Electerm](https://github.com/electerm/electerm) by ZHAO Xudong and retains the [MIT license](LICENSE). The app icon and wordmark come from Electerm, the interface icons from Ant Design, and the themes and translations from Electerm's theme and language packages. The source and app bundle include the relevant licenses.
+Electerm S is released under the [MIT + NO CLAUDE license (MITNC-1.0)](LICENSE). It is based on [Electerm](https://github.com/electerm/electerm) by ZHAO Xudong: the app icon and wordmark come from Electerm and remain under Electerm's [MIT license](LICENSE.electerm), the interface icons from Ant Design, and the themes and translations from Electerm's theme and language packages. The source and app bundle include the relevant licenses.
 
 The optional standalone transfer tools [trzsz-go](https://github.com/trzsz/trzsz-go) and [lrzsz](https://www.ohse.de/uwe/software/lrzsz.html) use the MIT and GPL licenses, respectively. Builds that include these tools ship their licenses, the corresponding lrzsz source archive and the build script in `Contents/Resources/TransferTools`.
