@@ -282,34 +282,46 @@ impl Card<'_> {
                 let hint = if e.draft.id.is_empty() {
                     label
                 } else {
-                    "点击右侧眼睛查看口令"
+                    "查看或复制已存口令"
                 };
                 input!(e, password, label, hint)
             };
-            let secret = row().w_full().h(32.).child(field.w_full().pr(40.)).child(
-                control("bookmark-reveal", "显示或隐藏口令")
-                    .size(32., 32.)
-                    .absolute(self.width - 35., 0.)
-                    .child(icon(
-                        if e.password_visible() {
-                            "eye"
-                        } else {
-                            "eye-invisible"
-                        },
-                        14.,
-                        0x77777c,
-                    ))
-                    .on_press(|s: &mut State| {
-                        let result = s.editor.toggle_password(&s.bookmarks, |id| {
-                            #[cfg(feature = "snapshots")]
-                            if s.preview {
-                                return Ok("demo-only".into());
+            let secret = row()
+                .w_full()
+                .h(32.)
+                .child(field.w_full().pr(72.))
+                .child(
+                    control("bookmark-copy-password", format!("复制{label}"))
+                        .size(32., 32.)
+                        .absolute(self.width - 67., 0.)
+                        .radius(3.)
+                        .hover(c(LINE))
+                        .child(icon("copy", 14., 0xbbbbbb))
+                        .on_press(|s: &mut State, tx: &mut Tx| copy_password(s, tx, false)),
+                )
+                .child(
+                    control("bookmark-reveal", "显示或隐藏口令")
+                        .size(32., 32.)
+                        .absolute(self.width - 35., 0.)
+                        .child(icon(
+                            if e.password_visible() {
+                                "eye"
+                            } else {
+                                "eye-invisible"
+                            },
+                            14.,
+                            0x77777c,
+                        ))
+                        .on_press(|s: &mut State, tx: &mut Tx| {
+                            let result = s
+                                .editor
+                                .toggle_password(&s.bookmarks, password_reader(s.preview));
+                            if s.editor.saved_password.is_some() {
+                                tx.focus_when_shown("bookmark-saved-password", false);
                             }
-                            crate::transport::credentials(id)
-                        });
-                        s.notice = result.err().unwrap_or_default();
-                    }),
-            );
+                            s.notice = result.err().unwrap_or_default();
+                        }),
+                );
             self.add("password", label, secret);
             if ssh {
                 self.port();

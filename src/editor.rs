@@ -142,6 +142,49 @@ impl Editor {
         self.saved_password = None;
         self.password.set_revealed(false);
     }
+    fn read_saved_password(
+        &self,
+        bookmarks: &[Bookmark],
+        read: impl FnOnce(&str) -> Result<String, String>,
+    ) -> Result<String, String> {
+        if self.draft.id.is_empty() {
+            return Err("请先输入口令".into());
+        }
+        let b = self.snapshot()?;
+        if b.kind == "local" || !bookmarks.iter().any(|v| v.id == b.id && v.same_target(&b)) {
+            return Err("连接目标已更改，请重新打开原书签查看口令".into());
+        }
+        let value = read(b.credential_id(bookmarks)?)?;
+        if value.is_empty() {
+            return Err("此书签未保存口令".into());
+        }
+        Ok(value)
+    }
+    fn password_for_copy(
+        &self,
+        bookmarks: &[Bookmark],
+        read: impl FnOnce(&str) -> Result<String, String>,
+        use_selection: bool,
+    ) -> Result<String, String> {
+        let extract = |value: &str, (start, end): (usize, usize)| {
+            if use_selection && start < end {
+                value[start..end].to_owned()
+            } else {
+                value.to_owned()
+            }
+        };
+        if let Some(saved) = &self.saved_password {
+            return Ok(saved.expose_secret(|v| extract(v, saved.selection_range())));
+        }
+        if !self.password.text.is_empty() {
+            return Ok(extract(&self.password.text, self.password.range()));
+        }
+        // Only the dedicated button may fetch a hidden password from Keychain.
+        if use_selection || self.password.is_revealed() {
+            return Err("请先输入口令".into());
+        }
+        self.read_saved_password(bookmarks, read)
+    }
     fn toggle_password(
         &mut self,
         bookmarks: &[Bookmark],
@@ -152,14 +195,7 @@ impl Editor {
         } else if !self.password.text.is_empty() || self.draft.id.is_empty() {
             self.password.set_revealed(true);
         } else {
-            let b = self.snapshot()?;
-            if b.kind == "local" || !bookmarks.iter().any(|v| v.id == b.id && v.same_target(&b)) {
-                return Err("连接目标已更改，请重新打开原书签查看口令".into());
-            }
-            let mut saved = SecretInput::new(read(b.credential_id(bookmarks)?)?);
-            if saved.is_empty() {
-                return Err("此书签未保存口令".into());
-            }
+            let mut saved = SecretInput::new(self.read_saved_password(bookmarks, read)?);
             saved.set_revealed(true);
             self.saved_password = Some(saved);
         }
@@ -397,6 +433,46 @@ impl Editor {
         }
         Ok((b, self.password.text.clone()))
     }
+}
+
+fn password_reader(preview: bool) -> fn(&str) -> Result<String, String> {
+    if preview {
+        #[cfg(feature = "snapshots")]
+        return |_| Ok("demo-only".into());
+        #[cfg(not(feature = "snapshots"))]
+        return |_| Err("预览模式不能读取口令".into());
+    }
+    crate::transport::credentials
+}
+
+fn copy_password(s: &mut State, tx: &mut Tx, use_selection: bool) {
+    s.notice =
+        match s
+            .editor
+            .password_for_copy(&s.bookmarks, password_reader(s.preview), use_selection)
+        {
+            Ok(value) => {
+                let _ = tx.copy_secret(value, std::time::Duration::from_secs(30));
+                "已复制口令，30 秒后自动清除".into()
+            }
+            Err(err) => err,
+        };
+}
+
+pub fn copy_shortcut(s: &mut State, tx: &mut Tx) -> bool {
+    if s.editor.menu.is_some() || !s.editor.password_visible() {
+        return false;
+    }
+    let field = if s.editor.saved_password.is_some() {
+        "bookmark-saved-password"
+    } else {
+        "bookmark-password"
+    };
+    if tx.focused() != Some(field) {
+        return false;
+    }
+    copy_password(s, tx, true);
+    true
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -720,6 +796,45 @@ mod tests {
             e.hide_password();
             assert_eq!(e.connection().unwrap().1, "replacement");
         }
+    }
+
+    #[test]
+    fn copying_a_password_respects_visibility_selection_and_target() {
+        let b = Bookmark {
+            id: "saved".into(),
+            ..sample().draft
+        };
+        let bookmarks = std::slice::from_ref(&b);
+        let mut e = Editor::new(&b);
+        let read = |id: &str| {
+            assert_eq!(id, "saved");
+            Ok("a口令z".into())
+        };
+        let no_read = |_: &str| panic!("unexpected Keychain access");
+        assert!(e.password_for_copy(bookmarks, no_read, true).is_err());
+        assert_eq!(
+            e.password_for_copy(bookmarks, read, false).unwrap(),
+            "a口令z"
+        );
+        assert!(!e.password_visible() && e.password.text.is_empty());
+        e.toggle_password(bookmarks, read).unwrap();
+        e.saved_password.as_mut().unwrap().set_selection(1, 7);
+        assert_eq!(
+            e.password_for_copy(bookmarks, no_read, true).unwrap(),
+            "口令"
+        );
+        assert_eq!(
+            e.password_for_copy(bookmarks, no_read, false).unwrap(),
+            "a口令z"
+        );
+        e.hide_password();
+        e.host = TextEdit::new("other.test");
+        assert!(e.password_for_copy(bookmarks, no_read, false).is_err());
+        e.password = TextEdit::new("new").secure();
+        assert_eq!(
+            e.password_for_copy(bookmarks, no_read, false).unwrap(),
+            "new"
+        );
     }
 
     #[test]

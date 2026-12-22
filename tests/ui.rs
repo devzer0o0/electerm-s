@@ -42,7 +42,7 @@ impl Tree {
     }
 }
 
-fn scene_at(id: &str, taps: &[&str], size: &str) -> Tree {
+fn run_scene(id: &str, mut steps: Vec<serde_json::Value>, size: &str) -> String {
     let dir = tempfile::tempdir().unwrap();
     let tree = dir.path().join("tree.json");
     let script = dir.path().join("steps.json");
@@ -57,16 +57,10 @@ fn scene_at(id: &str, taps: &[&str], size: &str) -> Tree {
         tree.to_str().unwrap(),
         "--settle",
     ];
-    if !taps.is_empty() {
-        let steps: Vec<_> = taps
-            .iter()
-            .enumerate()
-            .map(|(i, key)| {
-                json!({
-                    "t":0.15+i as f64*0.25,"type":"tap","key":key
-                })
-            })
-            .collect();
+    if !steps.is_empty() {
+        for (i, step) in steps.iter_mut().enumerate() {
+            step["t"] = json!(0.15 + i as f64 * 0.25);
+        }
         fs::write(&script, serde_json::to_vec(&steps).unwrap()).unwrap();
         args.extend(["--script", script.to_str().unwrap()]);
     }
@@ -78,10 +72,18 @@ fn scene_at(id: &str, taps: &[&str], size: &str) -> Tree {
     );
     assert!(
         output.status.success(),
-        "{id} {taps:?}: {}",
+        "{id} {steps:?}: {}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let data = fs::read_to_string(tree).unwrap();
+    fs::read_to_string(tree).unwrap()
+}
+
+fn scene_at(id: &str, taps: &[&str], size: &str) -> Tree {
+    let steps = taps
+        .iter()
+        .map(|key| json!({"type":"tap","key":key}))
+        .collect();
+    let data = run_scene(id, steps, size);
     assert!(!data.contains("demo-only"));
     let tree: Tree = serde_json::from_str(&data).unwrap();
     assert_eq!(
@@ -140,6 +142,34 @@ fn saved_password_is_hidden_until_requested_and_cleared_on_navigation() {
         let hidden = scene("bookmark", &[open[0], open[1], next]);
         hidden.expect(&["bookmark-password"]);
         hidden.absent(&["bookmark-saved-password"]);
+    }
+}
+
+#[test]
+fn bookmark_copy_button_and_shortcut_round_trip_through_memory_clipboard() {
+    let tap = |key: &str| json!({"type":"tap","key":key});
+    let cmd = |name: &str| json!({"type":"key","name":name,"cmd":true});
+    for actions in [
+        vec![tap("bookmark-copy-password")],
+        vec![tap("bookmark-reveal"), cmd("c")],
+    ] {
+        // Rune's clipboard event installs a separate in-memory clipboard.
+        let mut steps = vec![
+            json!({"clipboard":{"text":"before"}}),
+            tap("bookmark-example-0"),
+        ];
+        steps.extend(actions);
+        steps.extend([tap("bookmark-title"), cmd("a"), cmd("v")]);
+        let data = run_scene("bookmark", steps, "1140x820");
+        let tree: serde_json::Value = serde_json::from_str(&data).unwrap();
+        let title = tree["elements"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|v| v["key"] == "bookmark-title")
+            .unwrap();
+        assert_eq!(title["text"], "demo-only");
+        assert_eq!(data.matches("demo-only").count(), 1);
     }
 }
 

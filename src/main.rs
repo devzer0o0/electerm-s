@@ -232,6 +232,17 @@ impl State {
         if tx.focused() == Some("search-bookmarks") && e.key != Key::Escape {
             return self.tree_key(&e.key, tx);
         }
+        if self.page == Page::Bookmarks
+            && !self.menu
+            && self.group_edit.is_none()
+            && e.is_command('c')
+            && !e.mods.shift
+            && !e.mods.alt
+            && !e.mods.ctrl
+            && editor::copy_shortcut(self, tx)
+        {
+            return true;
+        }
         if self.current_term().is_some_and(|t| t.find.is_some()) && self.terminal_visible() {
             match e.key {
                 Key::Escape => self.end_find(tx),
