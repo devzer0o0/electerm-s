@@ -516,6 +516,11 @@ fn view(s: &State, cx: &mut Cx<State>) -> El {
     let h = cx.window_height();
     let mut root = col()
         .key("workspace")
+        .on_window_focus(|s: &mut State, active, _| {
+            if !active {
+                s.editor.hide_password();
+            }
+        })
         .instant_changes()
         .size(w, h)
         .fill(c(BG));

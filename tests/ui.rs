@@ -81,7 +81,9 @@ fn scene_at(id: &str, taps: &[&str], size: &str) -> Tree {
         "{id} {taps:?}: {}",
         String::from_utf8_lossy(&output.stderr)
     );
-    let tree: Tree = serde_json::from_slice(&fs::read(tree).unwrap()).unwrap();
+    let data = fs::read_to_string(tree).unwrap();
+    assert!(!data.contains("demo-only"));
+    let tree: Tree = serde_json::from_str(&data).unwrap();
     assert_eq!(
         tree.keys("sidebar-"),
         [
@@ -126,6 +128,19 @@ fn home_navigation_and_settings() {
     scene("settings", &["prefs-thunderbolt"]).expect(&["prefs-key"]);
     scene("home", &["sidebar-settingSync"]).expect(&["prefs-swap"]);
     scene("settings", &["prefs-key"]).expect(&["prefs-key"]);
+}
+
+#[test]
+fn saved_password_is_hidden_until_requested_and_cleared_on_navigation() {
+    let open = ["bookmark-example-0", "bookmark-reveal"];
+    let revealed = scene("bookmark", &open);
+    revealed.expect(&["bookmark-saved-password"]);
+    revealed.absent(&["bookmark-password"]);
+    for next in ["bookmark-reveal", "bookmark-example-1", "bookmark-host"] {
+        let hidden = scene("bookmark", &[open[0], open[1], next]);
+        hidden.expect(&["bookmark-password"]);
+        hidden.absent(&["bookmark-saved-password"]);
+    }
 }
 
 #[test]

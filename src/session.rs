@@ -69,14 +69,7 @@ impl State {
     }
     fn resolve_password(&self, b: &Bookmark, given: String) -> Result<String, String> {
         if given.is_empty() && !b.options.profile.is_empty() && !self.preview {
-            let source = self
-                .bookmarks
-                .iter()
-                .find(|v| {
-                    v.id == b.options.profile && v.kind != "local" && v.options.profile.is_empty()
-                })
-                .ok_or("关联凭据已失效，请重新选择来源书签")?;
-            return transport::credentials(&source.id);
+            return transport::credentials(b.credential_id(&self.bookmarks)?);
         }
         if given.is_empty()
             && !b.id.is_empty()

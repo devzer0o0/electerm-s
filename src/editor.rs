@@ -41,7 +41,7 @@ impl ScriptRow {
         }
     }
 }
-use rune::{Color, El, ScrollSpec, TextEdit, Tx, col, el, row};
+use rune::{Color, El, ScrollSpec, SecretInput, TextEdit, Tx, col, el, row};
 
 const SURFACE: u32 = 0x2e3338;
 const ACCENT: u32 = 0x0077b3;
@@ -82,6 +82,9 @@ pub struct Editor {
     host: TextEdit,
     username: TextEdit,
     password: TextEdit,
+    // A non-empty password draft means "replace the credential" on save.
+    // Never put a revealed Keychain value in that draft.
+    saved_password: Option<SecretInput>,
     port: TextEdit,
     pub import_key: bool,
     private_key: TextEdit,
@@ -125,7 +128,42 @@ impl Editor {
         self.draft.group = g.into()
     }
     pub fn dismiss(&mut self) -> bool {
-        self.menu.take().is_some()
+        if self.menu.take().is_some() {
+            return true;
+        }
+        let visible = self.password_visible();
+        self.hide_password();
+        visible
+    }
+    fn password_visible(&self) -> bool {
+        self.saved_password.is_some() || self.password.is_revealed()
+    }
+    pub fn hide_password(&mut self) {
+        self.saved_password = None;
+        self.password.set_revealed(false);
+    }
+    fn toggle_password(
+        &mut self,
+        bookmarks: &[Bookmark],
+        read: impl FnOnce(&str) -> Result<String, String>,
+    ) -> Result<(), String> {
+        if self.password_visible() {
+            self.hide_password();
+        } else if !self.password.text.is_empty() || self.draft.id.is_empty() {
+            self.password.set_revealed(true);
+        } else {
+            let b = self.snapshot()?;
+            if b.kind == "local" || !bookmarks.iter().any(|v| v.id == b.id && v.same_target(&b)) {
+                return Err("连接目标已更改，请重新打开原书签查看口令".into());
+            }
+            let mut saved = SecretInput::new(read(b.credential_id(bookmarks)?)?);
+            if saved.is_empty() {
+                return Err("此书签未保存口令".into());
+            }
+            saved.set_revealed(true);
+            self.saved_password = Some(saved);
+        }
+        Ok(())
     }
     pub fn initial_focus(&self) -> &'static str {
         if self.draft.kind == "local" {
@@ -152,6 +190,7 @@ impl Editor {
             host: TextEdit::new(&b.host),
             username: TextEdit::new(&b.username),
             password: TextEdit::new("").secure(),
+            saved_password: None,
             port: TextEdit::new(b.port.to_string()),
             import_key: false,
             private_key: TextEdit::new(&b.private_key),
@@ -243,6 +282,7 @@ impl Editor {
     }
     fn set_auth(&mut self, auth: Auth) {
         if self.auth != auth {
+            self.hide_password();
             self.auth = auth;
             self.import_key = false;
             self.profile = TextEdit::new("");
@@ -369,6 +409,7 @@ enum Action {
 }
 
 fn perform(s: &mut State, action: Action) {
+    s.editor.hide_password();
     let (b, password) = match s.editor.connection() {
         Ok(v) => v,
         Err(err) => {
@@ -537,7 +578,7 @@ fn heading(e: &Editor, width: f32) -> El {
                     if active { WHITE } else { 0xbfbfbf },
                 ))
                 .on_press(move |s: &mut State| {
-                    s.editor.password.set_revealed(false);
+                    s.editor.hide_password();
                     s.editor.tab = tab;
                 }),
         );
@@ -604,8 +645,8 @@ pub fn view(s: &State, width: f32, height: f32) -> El {
             .key("bookmark-editor")
             .size(width, height)
             .on_unmount(|s: &mut State, _| {
-                s.editor.password.set_revealed(false);
-                s.editor.dismiss();
+                s.editor.hide_password();
+                s.editor.menu = None;
             });
     let scroll = col()
         .key(format!(
@@ -645,6 +686,74 @@ mod tests {
             username: "demo".into(),
             ..Default::default()
         })
+    }
+
+    #[test]
+    fn viewing_saved_password_does_not_replace_or_forward_it() {
+        for kind in ["ssh", "ftp"] {
+            let b = Bookmark {
+                id: "saved".into(),
+                kind: kind.into(),
+                ..sample().draft
+            };
+            let bookmarks = std::slice::from_ref(&b);
+            let mut e = Editor::new(&b);
+            assert!(!e.password_visible());
+            e.toggle_password(bookmarks, |id| {
+                assert_eq!(id, "saved");
+                Ok("fixture-only".into())
+            })
+            .unwrap();
+            let saved = e.saved_password.as_ref().unwrap();
+            assert!(saved.is_revealed());
+            saved.expose_secret(|v| assert_eq!(v, "fixture-only"));
+            let (snapshot, password) = e.connection().unwrap();
+            assert!(password.is_empty() && snapshot == b);
+            e.toggle_password(bookmarks, |_| panic!()).unwrap();
+            assert!(!e.password_visible());
+            e.host = TextEdit::new("other.test");
+            assert!(e.toggle_password(bookmarks, |_| panic!()).is_err());
+            assert!(e.connection().unwrap().1.is_empty());
+            e.password = TextEdit::new("replacement").secure();
+            e.toggle_password(bookmarks, |_| panic!()).unwrap();
+            assert!(e.password.is_revealed());
+            e.hide_password();
+            assert_eq!(e.connection().unwrap().1, "replacement");
+        }
+    }
+
+    #[test]
+    fn saved_password_uses_live_profile_and_handles_missing_or_denied_access() {
+        let source = Bookmark {
+            id: "source".into(),
+            ..sample().draft
+        };
+        let mut b = Bookmark {
+            id: "shared".into(),
+            ..sample().draft
+        };
+        b.options.profile = source.id.clone();
+        let mut e = Editor::new(&b);
+        assert!(
+            e.toggle_password(std::slice::from_ref(&b), |_| panic!())
+                .is_err()
+        );
+        let bookmarks = [b, source];
+        for result in [Ok(String::new()), Err("访问被拒绝".into())] {
+            assert!(
+                e.toggle_password(&bookmarks, |id| {
+                    assert_eq!(id, "source");
+                    result
+                })
+                .is_err()
+            );
+            assert!(!e.password_visible());
+        }
+        e.toggle_password(&bookmarks, |_| Ok("shared-fixture".into()))
+            .unwrap();
+        assert!(e.password_visible() && e.connection().unwrap().1.is_empty());
+        e.set_auth(Auth::Key);
+        assert!(!e.password_visible());
     }
 
     #[test]

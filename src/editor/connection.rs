@@ -3,6 +3,7 @@ use std::{net::ToSocketAddrs, process::Command};
 
 impl Editor {
     pub(super) fn split_address(&mut self) -> Result<(), String> {
+        self.hide_password();
         if let Some((user, host, port)) = crate::advanced::address(self.host.text.trim())? {
             self.host = TextEdit::new(host);
             if let Some(v) = port {
@@ -54,6 +55,7 @@ pub(super) fn resolve(s: &mut State) {
     });
 }
 pub(super) fn profile(s: &mut State, tx: &mut Tx) {
+    s.editor.hide_password();
     let mut menu = rune::PopupMenu::new().item(rune::PopupItem::new("none", "独立口令"));
     for b in s.bookmarks.iter().filter(|b| {
         b.id != s.editor.draft.id

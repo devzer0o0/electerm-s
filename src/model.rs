@@ -188,6 +188,18 @@ impl Bookmark {
         };
         format!("{prefix}{user}{host}:{}", self.port)
     }
+    pub fn credential_id<'a>(&'a self, bookmarks: &'a [Bookmark]) -> Result<&'a str, String> {
+        if self.options.profile.is_empty() {
+            return Ok(&self.id);
+        }
+        bookmarks
+            .iter()
+            .find(|v| {
+                v.id == self.options.profile && v.kind != "local" && v.options.profile.is_empty()
+            })
+            .map(|source| source.id.as_str())
+            .ok_or_else(|| "关联凭据已失效，请重新选择来源书签".into())
+    }
     pub fn same_target(&self, other: &Self) -> bool {
         (
             &self.options.profile,

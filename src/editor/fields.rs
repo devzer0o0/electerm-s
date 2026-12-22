@@ -20,6 +20,7 @@ fn edit(e: &Editor, key: &str, value: &TextEdit, name: &str, placeholder: &str) 
         .no_focus_ring()
         .on_focus_change(move |s: &mut State, active, tx| {
             if active {
+                s.editor.saved_password = None;
                 s.editor.focus = Some(key.clone());
                 tx.scroll_into_view(format!("bookmark-row-{key}"));
             } else if s.editor.focus.as_ref() == Some(&key) {
@@ -190,6 +191,7 @@ impl Card<'_> {
                         .h(23.)
                         .child(label(&ip, 12., 500., PRIMARY))
                         .on_press(move |s: &mut State| {
+                            s.editor.hide_password();
                             s.editor.host = TextEdit::new(&ip);
                             s.editor.candidates.clear()
                         })
@@ -262,28 +264,52 @@ impl Card<'_> {
             } else {
                 "密码"
             };
-            let secret = row()
-                .w_full()
-                .h(32.)
-                .child(input!(e, password, label, label).w_full().pr(40.))
-                .child(
-                    control("bookmark-reveal", "显示或隐藏口令")
-                        .size(32., 32.)
-                        .absolute(self.width - 35., 0.)
-                        .child(icon(
-                            if e.password.is_revealed() {
-                                "eye"
-                            } else {
-                                "eye-invisible"
-                            },
-                            14.,
-                            0x77777c,
-                        ))
-                        .on_press(|s: &mut State| {
-                            let pw = &mut s.editor.password;
-                            pw.set_revealed(!pw.is_revealed());
-                        }),
-                );
+            let field = if let Some(saved) = &e.saved_password {
+                rune::secret_input(saved, TextStyle::new(14., 400.))
+                    .key("bookmark-saved-password")
+                    .label(format!("已保存的{label}（只读）"))
+                    .h(32.)
+                    .px(12.)
+                    .py(7.)
+                    .min_w(0.)
+                    .color(c(0xc3c3c3))
+                    .fill(c(FIELD))
+                    .border(1., c(LINE))
+                    .radius(3.)
+                    .read_only(true)
+                    .on_secret_edit_opt(|s: &mut State| s.editor.saved_password.as_mut())
+            } else {
+                let hint = if e.draft.id.is_empty() {
+                    label
+                } else {
+                    "点击右侧眼睛查看口令"
+                };
+                input!(e, password, label, hint)
+            };
+            let secret = row().w_full().h(32.).child(field.w_full().pr(40.)).child(
+                control("bookmark-reveal", "显示或隐藏口令")
+                    .size(32., 32.)
+                    .absolute(self.width - 35., 0.)
+                    .child(icon(
+                        if e.password_visible() {
+                            "eye"
+                        } else {
+                            "eye-invisible"
+                        },
+                        14.,
+                        0x77777c,
+                    ))
+                    .on_press(|s: &mut State| {
+                        let result = s.editor.toggle_password(&s.bookmarks, |id| {
+                            #[cfg(feature = "snapshots")]
+                            if s.preview {
+                                return Ok("demo-only".into());
+                            }
+                            crate::transport::credentials(id)
+                        });
+                        s.notice = result.err().unwrap_or_default();
+                    }),
+            );
             self.add("password", label, secret);
             if ssh {
                 self.port();
@@ -297,10 +323,12 @@ impl Card<'_> {
             self.add(
                 "secure",
                 "安全连接 (TLS)",
-                row().child(
-                    toggle("secure", "要求 FTP TLS", e.draft.secure)
-                        .on_press(|s: &mut State| s.editor.draft.secure = !s.editor.draft.secure),
-                ),
+                row().child(toggle("secure", "要求 FTP TLS", e.draft.secure).on_press(
+                    |s: &mut State| {
+                        s.editor.hide_password();
+                        s.editor.draft.secure = !s.editor.draft.secure;
+                    },
+                )),
             );
         }
         self.add(
@@ -814,7 +842,8 @@ fn path(input: El, width: f32, field: PathField) -> El {
             .absolute(width - 35., 0.)
             .size(32., 32.)
             .child(icon("folder-open", 14., FG))
-            .on_press(move |_: &mut State, tx: &mut Tx| {
+            .on_press(move |s: &mut State, tx: &mut Tx| {
+                s.editor.hide_password();
                 let options = FileDialogOptions {
                     add_to_recent: false,
                     ..Default::default()
